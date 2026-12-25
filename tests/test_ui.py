@@ -312,28 +312,30 @@ class TestCPUGraphApp:
     """Tests for the main application window."""
 
     @pytest.fixture
-    def mock_cpu_reader(self):
-        """Mock CPU reader."""
-        mock = Mock()
-        mock.get_core_count.return_value = 4
-        mock.get_cpu_data.return_value = CPUCoreData(
-            overall=45.0, per_core=[25.0, 35.0, 55.0, 65.0], core_count=4
-        )
-        return mock
-
-    @pytest.fixture
-    def monitoring_app(self, monkeypatch):
+    def monitoring_app(self, monkeypatch, request):
         monkeypatch.setattr(tk.Tk, "__init__", lambda self: None)
         for method in ("_setup_window", "_create_ui_components", "_start_update_loop"):
             monkeypatch.setattr(CPUGraphApp, method, Mock())
         reader = Mock()
         reader.get_core_count.return_value = 2
         monkeypatch.setattr("cpu_monitor.ui.main_window.CPUReader", lambda: reader)
-        app = CPUGraphApp(show_per_core=True)
+        app = CPUGraphApp(show_per_core=getattr(request, "param", True))
         app.after = Mock()
         app.status_label = Mock()
         app.chart_renderer = Mock()
         return app
+
+    @pytest.mark.parametrize("monitoring_app", [False], indirect=True)
+    def test_first_per_core_view_includes_overall_view_samples(self, monitoring_app):
+        app = monitoring_app
+        app.view_button = Mock()
+        app.cpu_reader.get_cpu_data.return_value = CPUCoreData(
+            overall=50.0, per_core=[20.0, 80.0], core_count=2
+        )
+        app._update_loop()
+        app._toggle_view()
+        chart = app.chart_renderer.render_complete_chart.call_args.kwargs
+        assert [core[-1] for core in chart["per_core_data"]] == [20.0, 80.0]
 
     def test_observed_average_excludes_padding_and_counts_real_zero(
         self, monitoring_app
@@ -364,7 +366,10 @@ class TestCPUGraphApp:
         )
         app._update_loop()
 
+        app.is_paused = True
         app._clear_data()
+        assert "50.0%" not in app.status_label.config.call_args.kwargs["text"]
+        app.is_paused = False
         assert app._calculate_statistics() == CPUStatistics(0.0, 0.0, 0.0)
         assert list(app.data) == [0.0] * 120
         assert all(list(core) == [0.0] * 120 for core in app.per_core_data)
@@ -480,7 +485,7 @@ class TestCPUGraphApp:
                 app.sample_count = 3
                 app.per_core_data = [deque([5.0, 15.0, 25.0]) for _ in range(2)]
 
-                # Mock the refresh chart method
+                app.status_label = Mock()
                 app._refresh_chart = Mock()
 
                 app._clear_data()

@@ -191,6 +191,7 @@ class CPUGraphApp(tk.Tk):
         for core_data in self.per_core_data:
             self._reset_data_container(core_data)
 
+        self.status_label.config(text="History cleared. Waiting for a CPU reading...")
         self._refresh_chart()
 
     def _calculate_statistics(self) -> CPUStatistics:
@@ -199,7 +200,7 @@ class CPUGraphApp(tk.Tk):
             return CPUStatistics(0.0, 0.0, 0.0)
 
         data_list = list(self.data)[-self.sample_count :]
-        current = data_list[-1] if data_list else 0.0
+        current = data_list[-1]
         average = sum(data_list) / len(data_list)
         maximum = max(data_list)
 
@@ -237,7 +238,6 @@ class CPUGraphApp(tk.Tk):
         """Handle errors that occur during the update cycle."""
         error_message = f"Error: {error}"
         self.status_label.config(text=error_message)
-        # In a production app, you might want to log this error
 
     def _update_loop(self) -> None:
         """Fetch CPU data and update display in main update loop."""
@@ -252,6 +252,8 @@ class CPUGraphApp(tk.Tk):
 
                 # Keep both histories current across view switches.
                 if cpu_data.has_per_core_data:
+                    if not self.per_core_data:
+                        self._initialize_per_core_data()
                     cores_to_update = min(
                         len(self.per_core_data), len(cpu_data.per_core)
                     )

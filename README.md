@@ -1,6 +1,6 @@
 # CPU Utilization Monitor
 
-[![CI/CD Pipeline](https://github.com/johnmulder/cpu-monitor/workflows/CI/CD%20Pipeline/badge.svg)](https://github.com/johnmulder/cpu-monitor/actions)
+[![CI/CD Pipeline](https://github.com/johnmulder/cpu-monitor/actions/workflows/ci.yml/badge.svg)](https://github.com/johnmulder/cpu-monitor/actions)
 [![Python](https://img.shields.io/badge/python-3.8%2B-blue)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
@@ -15,7 +15,8 @@ Real-time CPU usage monitor with per-core charts and a Tkinter interface.
 
 The average uses actual CPU readings within the history window. Startup and
 Clear padding keep the chart width fixed and do not count as idle CPU readings.
-Clear starts a new set of observations.
+Clear resets the chart and status even when paused. Switching views preserves
+readings collected since startup or the last Clear.
 
 ## Screenshots
 
@@ -29,17 +30,21 @@ Clear starts a new set of observations.
 
 ## Quick Start
 
+Use Python 3.8 or newer with Tkinter and a graphical desktop. Run
+`python -m tkinter` to check that a test window opens. If Tkinter is missing,
+install the Tk support package for your Python distribution.
+
 ```bash
 git clone https://github.com/johnmulder/cpu-monitor.git
 cd cpu-monitor
-pip install -e .
+python -m pip install -e .
 cpu-monitor
 ```
 
 For development:
 
 ```bash
-pip install -e .[dev]
+python -m pip install -e ".[dev]"
 pre-commit install
 ```
 
@@ -60,65 +65,39 @@ cpu-monitor --per-core --max-cores 4 --time-window 120
 
 | Option | Description | Default |
 |--------|-------------|---------|
-| `-i, --interval` | Update interval in milliseconds | 500 |
-| `-t, --time-window` | History window in seconds | 60 |
+| `-i, --interval` | Update interval in milliseconds (100–10,000) | 500 |
+| `-t, --time-window` | History window in seconds (10–3,600) | 60 |
 | `--per-core` | Start in per-core view | False |
-| `--max-cores` | Max cores to display, 0 means all | 0 |
+| `--max-cores` | First 1–64 logical cores, or 0 for all | 0 |
 
 `--help` exits with status 0. Invalid values and unknown arguments print a
 diagnostic to stderr and exit with status 2.
 
 ## Development
 
-After explicit development setup, use the existing environment for check-only
-verification:
+Run the tests and static checks in the development environment.
 
 ```bash
-pytest
+python -m pytest
 ruff check src tests
 ruff format --check src tests
 mypy src
 ```
 
-Formatting repair and hooks are separate operations:
+Run `pre-commit run --all-files` separately. Hooks may reformat files and
+install missing type packages. Review any changes and rerun the checks.
 
-```bash
-ruff format src tests
-pre-commit run --all-files
-```
+## Release
 
-Hooks may fix source or Markdown and install missing type packages. Preserve
-their security and documentation checks, inspect any resulting diff, and rerun
-verification after repairs. CI runs these hooks separately from pytest.
+CI tests Python 3.8–3.14 on Linux, Windows and macOS. On Python 3.13 it
+audits the build tools and runtime dependencies separately, scans the source
+with Bandit, checks the distributions with Twine and runs `cpu-monitor --help`
+from an installed wheel.
 
-The build/security job audits the complete installed development, build and
-scanner inventory with `pip-audit`, then builds with that checked toolchain. It
-also installs the wheel in a separate runtime-only environment, checks the CLI,
-and audits that environment's inventory. The project's own package is excluded
-from dependency inventories because its source is checked by Bandit. Both
-dependency audits and Bandit must pass; reports and inventories are retained
-even on failure. Security tooling runs on Python 3.13 without changing the
-application's Python 3.8 support or its test matrix.
-
-## Project Structure
-
-```text
-src/cpu_monitor/
-├── __init__.py
-├── main.py
-├── cli/
-│   ├── __init__.py
-│   └── argument_parser.py
-├── core/
-│   ├── __init__.py
-│   ├── cpu_reader.py
-│   └── data_models.py
-└── ui/
-    ├── __init__.py
-    ├── chart_renderer.py
-    ├── colors.py
-    └── main_window.py
-```
+Before publishing, check that the version in `pyproject.toml` matches
+`src/cpu_monitor/__init__.py`. Test both views, Pause/Resume and Clear on a
+desktop. Publishing a GitHub release triggers the PyPI upload after CI passes
+and requires the `PYPI_API_TOKEN` repository secret.
 
 ## License
 
