@@ -92,7 +92,10 @@ install missing type packages. Review any changes and rerun the checks.
 CI tests Python 3.8–3.14 on Linux, Windows and macOS. On Python 3.13 it
 audits the build tools and runtime dependencies separately, scans the source
 with Bandit, checks the distributions with Twine and runs `cpu-monitor --help`
-from an installed wheel.
+from an installed wheel. It also checks the installed version and exercises
+both charts, Pause/Resume and Clear on a virtual display. To run that smoke
+test locally on a desktop, use `python tests/smoke_gui.py` after installing
+the package.
 
 Before publishing, check that the version in `pyproject.toml` matches
 `src/cpu_monitor/__init__.py`. Test both views, Pause/Resume and Clear on a

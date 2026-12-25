@@ -16,9 +16,17 @@ jobs:
     name: Test Suite
     runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
         python-version: ['3.8', '3.9', '3.10', '3.11', '3.12', '3.13', '3.14']
+        # setup-python has no Ubuntu 26.04 builds for Python 3.8 or 3.9.
+        exclude:
+          - {os: ubuntu-latest, python-version: '3.8'}
+          - {os: ubuntu-latest, python-version: '3.9'}
+        include:
+          - {os: ubuntu-24.04, python-version: '3.8'}
+          - {os: ubuntu-24.04, python-version: '3.9'}
 
     steps:
     - name: Checkout code
@@ -104,6 +112,9 @@ jobs:
         .runtime-env/bin/python -m pip check
         .runtime-env/bin/cpu-monitor --help
         .runtime-env/bin/python -m pip freeze --all --exclude cpu-monitor > runtime-requirements.txt
+
+    - name: Smoke test the installed GUI on a virtual display
+      run: xvfb-run -a .runtime-env/bin/python -I tests/smoke_gui.py
 
     - name: Audit installed runtime dependencies
       run: |
