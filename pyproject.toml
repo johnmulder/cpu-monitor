@@ -1,6 +1,6 @@
 [build-system]
-requires = ["setuptools>=61.0", "wheel"]
-build-backend = "setuptools.build_meta"
+requires = ["flit_core>=3.12,<4"]
+build-backend = "flit_core.buildapi"
 
 [project]
 name = "cpu-monitor"
@@ -10,7 +10,8 @@ authors = [
 ]
 description = "A CPU utilization monitoring application"
 readme = "README.md"
-license = {text = "MIT"}
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.8"
 keywords = [
     "cpu", "monitoring", "utilization", "system", "performance",
@@ -55,15 +56,11 @@ dev = [
 [project.scripts]
 cpu-monitor = "cpu_monitor.main:main"
 
-[tool.setuptools]
-zip-safe = false
-include-package-data = true
+[tool.flit.module]
+name = "cpu_monitor"
 
-[tool.setuptools.packages.find]
-where = ["src"]
-
-[tool.setuptools.package-data]
-cpu_monitor = ["*.md", "*.txt", "*.cfg"]
+[tool.flit.sdist]
+include = ["tests/", "docs/images/"]
 
 [tool.ruff]
 line-length = 88

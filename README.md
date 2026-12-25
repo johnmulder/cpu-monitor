@@ -22,11 +22,11 @@ readings collected since startup or the last Clear.
 
 ### Overall CPU Usage View
 
-![Overall CPU Usage](docs/images/cpu-monitor-overall.png)
+![Overall CPU Usage](https://raw.githubusercontent.com/johnmulder/cpu-monitor/main/docs/images/cpu-monitor-overall.png)
 
 ### Per-Core CPU Usage View
 
-![Per-Core CPU Usage](docs/images/cpu-monitor-per-core.png)
+![Per-Core CPU Usage](https://raw.githubusercontent.com/johnmulder/cpu-monitor/main/docs/images/cpu-monitor-per-core.png)
 
 ## Quick Start
 
@@ -97,10 +97,24 @@ both charts, Pause/Resume and Clear on a virtual display. To run that smoke
 test locally on a desktop, use `python tests/smoke_gui.py` after installing
 the package.
 
-Before publishing, check that the version in `pyproject.toml` matches
-`src/cpu_monitor/__init__.py`. Test both views, Pause/Resume and Clear on a
-desktop. Publishing a GitHub release triggers the PyPI upload after CI passes
-and requires the `PYPI_API_TOKEN` repository secret.
+### Before publishing
+
+The PyPI name [cpu-monitor](https://pypi.org/project/cpu-monitor/) belongs
+to a different project. Use the source checkout for installation. CI checks
+the version, metadata and license in both archives and blocks publication
+under that name.
+
+1. Choose an available distribution name and update the project metadata,
+   dependency audit exclusions and installed-version check. Keep the
+   `cpu-monitor` command and `cpu_monitor` import. Test from a clean install.
+2. Register a pending PyPI trusted publisher for the new name with owner
+   `johnmulder`, repository `cpu-monitor`, workflow `ci.yml` and environment
+   `pypi`. Only the upload job requests a short-lived token.
+3. Test both views, Pause/Resume and Clear on a desktop. Review CI for the
+   intended commit and confirm the application and package versions match.
+4. When authorized, publish a stable GitHub release with a tag matching
+   `v<version>`. After the checks pass, review the tag and distributions
+   before approving the protected `pypi` deployment.
 
 ## License
 
