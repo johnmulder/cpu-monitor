@@ -46,7 +46,8 @@ Issues = "https://github.com/johnmulder/cpu-monitor/issues"
 dev = [
     "pytest>=7.0.0",
     "ruff>=0.1.0",
-    "mypy>=1.0.0",
+    "mypy>=1.0.0,<2",  # mypy 2 drops the configured Python 3.9 target
+    "types-psutil",
     "pre-commit>=3.0.0",
     "bandit>=1.7.0",
 ]
